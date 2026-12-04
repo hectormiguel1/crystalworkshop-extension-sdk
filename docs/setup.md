@@ -17,10 +17,9 @@ The target needs a MinGW-w64 linker for 32-bit Windows:
 - **Linux:** install your distribution's i686 MinGW-w64 cross compiler
   (the package that provides `i686-w64-mingw32-gcc`, for example
   `gcc-mingw-w64-i686` on Debian and Ubuntu or `mingw-w64-gcc` on Arch).
-- **Windows:** the simplest setup is the 32-bit GNU toolchain, which
-  brings its own linker:
-  `rustup toolchain install stable-i686-pc-windows-gnu`, then build with
-  `cargo +stable-i686-pc-windows-gnu build`.
+- **Windows:** install a 32-bit MinGW-w64 toolchain (for example
+  `mingw-w64-i686-gcc` in MSYS2) and put its `bin` folder on `PATH`, then
+  build with `--target i686-pc-windows-gnu`.
 
 The SDK uses Rust edition 2024 and needs Rust 1.89 or newer.
 

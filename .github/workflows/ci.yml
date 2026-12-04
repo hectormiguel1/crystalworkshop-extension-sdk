@@ -34,27 +34,29 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      # The 32-bit GNU toolchain runs the tests natively as 32-bit Windows
-      # programs and brings its own MinGW linker.
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW32
+          install: mingw-w64-i686-gcc
       - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable-i686-pc-windows-gnu
+          targets: i686-pc-windows-gnu
           components: clippy
       - name: Tests (i686-pc-windows-gnu)
-        run: cargo test --workspace
+        run: cargo test --workspace --target i686-pc-windows-gnu
       - name: Clippy (i686-pc-windows-gnu)
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets --target i686-pc-windows-gnu -- -D warnings
       - name: Build hello-unit
-        run: cargo build -p hello-unit --profile host-dll
+        run: cargo build -p hello-unit --target i686-pc-windows-gnu --profile host-dll
       - name: Check its exports
-        run: cargo run -p crystalworkshop-ext-sdk --example export_check -- target/host-dll/hello_unit.dll
+        run: cargo run -p crystalworkshop-ext-sdk --example export_check -- target/i686-pc-windows-gnu/host-dll/hello_unit.dll
       - name: Build hello-menu
-        run: cargo build -p hello-menu --profile host-dll
+        run: cargo build -p hello-menu --target i686-pc-windows-gnu --profile host-dll
       - name: Check hello-menu's exports
-        run: cargo run -p crystalworkshop-ext-sdk --example export_check -- target/host-dll/hello_menu.dll
+        run: cargo run -p crystalworkshop-ext-sdk --example export_check -- target/i686-pc-windows-gnu/host-dll/hello_menu.dll
       - uses: actions/upload-artifact@v4
         with:
           name: hello-unit-i686
           path: |
-            target/host-dll/hello_unit.dll
-            target/host-dll/hello_menu.dll
+            target/i686-pc-windows-gnu/host-dll/hello_unit.dll
+            target/i686-pc-windows-gnu/host-dll/hello_menu.dll
