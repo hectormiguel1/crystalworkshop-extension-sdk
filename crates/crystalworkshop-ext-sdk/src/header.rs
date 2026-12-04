@@ -15,7 +15,9 @@ pub const SETTINGS_CONTRACT: &str = include_str!("../include/settings_contract.r
 /// The three headers, settings and save events first (the host header
 /// includes them).
 pub fn text() -> String {
-    [SETTINGS, SAVE_EVENTS, HOST].join("\n").replace("\r\n", "\n")
+    [SETTINGS, SAVE_EVENTS, HOST]
+        .join("\n")
+        .replace("\r\n", "\n")
 }
 
 fn strip_comments(s: &str) -> String {

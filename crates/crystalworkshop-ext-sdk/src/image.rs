@@ -54,22 +54,26 @@ impl Image {
 
 #[cfg(windows)]
 impl Image {
-    /// Copy `out.len()` bytes at `rva`; `false` outside the image.
+    /// Copy `out.len()` bytes at `rva`; `false` outside the image or when
+    /// that range is not committed readable memory.
     ///
     /// # Safety
-    /// `base..base + size` must be the mapped image.
+    /// A `true` result copied `out.len()` bytes from `base + rva`. An
+    /// unmapped or unreadable range returns `false` and does not fault.
     pub unsafe fn read(&self, rva: u32, out: &mut [u8]) -> bool {
         if !self.contains(rva, out.len()) {
             return false;
         }
-        // SAFETY: inside the mapped image (caller contract).
-        unsafe {
-            core::ptr::copy_nonoverlapping(
-                self.address(rva) as *const u8,
-                out.as_mut_ptr(),
-                out.len(),
-            )
-        };
+        let at = self.address(rva);
+        // `game_base`/`game_size` can name an image this process does not
+        // have mapped (ASLR, or a test host at the retail preferred base).
+        // Probe before the copy so that is a failed read, not an access
+        // violation.
+        if !crate::win::readable(at, out.len()) {
+            return false;
+        }
+        // SAFETY: `readable` proved `at` is committed and readable for `out`.
+        unsafe { core::ptr::copy_nonoverlapping(at as *const u8, out.as_mut_ptr(), out.len()) };
         true
     }
 

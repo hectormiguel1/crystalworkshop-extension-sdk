@@ -63,6 +63,11 @@ unsafe extern "system" {
     fn GetCurrentProcessId() -> u32;
 }
 
+/// Whether `at..at + len` is one committed, readable region (no guard page).
+pub(crate) fn readable(at: usize, len: usize) -> bool {
+    region(at, len).is_some_and(|m| m.Protect & PAGE_READABLE != 0)
+}
+
 fn region(at: usize, len: usize) -> Option<MEMORY_BASIC_INFORMATION> {
     let mut mbi = MEMORY_BASIC_INFORMATION::default();
     // SAFETY: VirtualQuery only reads page tables; `mbi` is writable.

@@ -308,7 +308,7 @@ pub(crate) struct Live;
 
 impl Process for Live {
     fn read(&self, image: Image, rva: u32, out: &mut [u8]) -> bool {
-        // SAFETY: the host's image range is the mapped main executable.
+        // SAFETY: `Image::read` bounds-checks and refuses an unmapped range.
         unsafe { image.read(rva, out) }
     }
 
