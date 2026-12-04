@@ -265,6 +265,17 @@ impl Natives {
         // SAFETY: `readable` proved `at..at + 4` is committed and readable.
         unsafe { core::ptr::read_volatile(at as *const u32) != 0 }
     }
+    /// The live bytes at `target` are the verified getter's prologue: the
+    /// host-reported base is not trusted alone (a test host maps nowhere
+    /// near the game, and its own process may hold code at that address).
+    fn getter(&self, target: usize, expected: &[u8; 32]) -> bool {
+        if !crate::win::LiveMemory.executable(target) || !crate::win::readable(target, 32) {
+            return false;
+        }
+        // SAFETY: `readable` proved `target..target + 32` is committed and readable.
+        let live = unsafe { core::slice::from_raw_parts(target as *const u8, 32) };
+        live == expected
+    }
 }
 
 impl Game for Natives {
@@ -272,7 +283,7 @@ impl Game for Natives {
         #[cfg(all(windows, target_arch = "x86"))]
         {
             let target = self.at(0x00b6_7f90);
-            if !self.manager() || !crate::win::LiveMemory.executable(target) {
+            if !self.getter(target, &GET_SCRIPT_WORK) || !self.manager() {
                 return None;
             }
             // SAFETY: the verified cdecl getter; index 0 is in range.
@@ -289,7 +300,7 @@ impl Game for Natives {
         #[cfg(all(windows, target_arch = "x86"))]
         {
             let target = self.at(0x00b6_9af0);
-            if !self.manager() || !crate::win::LiveMemory.executable(target) {
+            if !self.getter(target, &GET_SAVEPOINT) || !self.manager() {
                 return None;
             }
             let mut out = [0u8; 16];
