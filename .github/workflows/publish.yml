@@ -2,18 +2,59 @@ name: Publish
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
 
 permissions:
   contents: read
 
 jobs:
+  # Publishes only when a crate version is not on crates.io yet.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_publish: ${{ steps.decide.outputs.should_publish }}
+      version: ${{ steps.decide.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the versions with the index
+        id: decide
+        run: |
+          set -eu
+          version_of() {
+            awk -F'"' '/^version = /{print $2; exit}' "crates/$1/Cargo.toml"
+          }
+          in_index() {
+            curl -fsS "$1" | grep -q "\"vers\":\"$2\""
+          }
+          derive_ver=$(version_of crystalworkshop-ext-sdk-derive)
+          sdk_ver=$(version_of crystalworkshop-ext-sdk)
+          if [ -z "$derive_ver" ] || [ -z "$sdk_ver" ]; then
+            echo "::error::could not read a crate version"
+            exit 1
+          fi
+          should_publish=false
+          if ! in_index https://index.crates.io/cr/ys/crystalworkshop-ext-sdk-derive "$derive_ver"; then
+            should_publish=true
+          fi
+          if ! in_index https://index.crates.io/cr/ys/crystalworkshop-ext-sdk "$sdk_ver"; then
+            should_publish=true
+          fi
+          echo "derive $derive_ver, sdk $sdk_ver, should_publish=$should_publish"
+          {
+            echo "should_publish=$should_publish"
+            echo "version=$sdk_ver"
+          } >> "$GITHUB_OUTPUT"
+
   publish:
+    needs: check
+    if: needs.check.outputs.should_publish == 'true'
     runs-on: ubuntu-latest
     environment: publish
     permissions:
       id-token: write
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -53,3 +94,21 @@ jobs:
           publish crystalworkshop-ext-sdk-derive https://index.crates.io/cr/ys/crystalworkshop-ext-sdk-derive
           wait_index https://index.crates.io/cr/ys/crystalworkshop-ext-sdk-derive "$(version_of crystalworkshop-ext-sdk-derive)"
           publish crystalworkshop-ext-sdk https://index.crates.io/cr/ys/crystalworkshop-ext-sdk
+      # Tag pushes already have their tag.
+      - name: Tag the published version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          set -eu
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/refs" \
+            -d "{\"ref\":\"refs/tags/v${VERSION}\",\"sha\":\"${GITHUB_SHA}\"}")
+          case "$code" in
+            201) echo "tagged v$VERSION at $GITHUB_SHA" ;;
+            422) echo "v$VERSION already exists" ;;
+            *) echo "::error::tagging v$VERSION failed with HTTP $code"; exit 1 ;;
+          esac
