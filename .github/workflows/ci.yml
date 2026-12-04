@@ -46,7 +46,7 @@ jobs:
           targets: i686-pc-windows-gnu
           components: clippy
       - name: Tests (i686-pc-windows-gnu)
-        run: cargo test --workspace --target i686-pc-windows-gnu -- --test-threads=1 --nocapture
+        run: cargo test --workspace --target i686-pc-windows-gnu
       - name: Clippy (i686-pc-windows-gnu)
         run: cargo clippy --workspace --all-targets --target i686-pc-windows-gnu -- -D warnings
       - name: Build hello-unit
