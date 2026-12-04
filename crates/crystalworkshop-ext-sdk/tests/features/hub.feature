@@ -20,6 +20,6 @@ Feature: Shared hook points
     And the hub check "a_unit_that_cannot_be_pinned_installs_nothing" holds
 
   Scenario: The section, the point names and the record layout
-    Then the hub check "the_live_table_is_one_per_thread_off_the_game" holds
+    Then the hub check "the_live_table_matches_target" holds
     And the hub check "points_have_names_and_errors_read_well" holds
     And the hub check "the_layout_is_fixed" holds

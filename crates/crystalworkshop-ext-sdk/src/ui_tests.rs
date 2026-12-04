@@ -39,8 +39,7 @@ cases!(
     served_prefixes_never_overlap,
     open_installs_the_points_once_and_a_second_unit_chains,
     install_fails_closed_on_another_build,
-    #[cfg(not(all(windows, target_arch = "x86")))]
-    the_live_layer_is_absent_off_the_game,
+    the_live_layer_matches_target,
     records_and_errors_read_well,
 );
 

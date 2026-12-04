@@ -37,10 +37,9 @@ pub const CASES: &[(&str, fn())] = &[
         "a_unit_that_cannot_be_pinned_installs_nothing",
         a_unit_that_cannot_be_pinned_installs_nothing,
     ),
-    #[cfg(not(all(windows, target_arch = "x86")))]
     (
-        "the_live_table_is_one_per_thread_off_the_game",
-        the_live_table_is_one_per_thread_off_the_game,
+        "the_live_table_matches_target",
+        the_live_table_matches_target,
     ),
     (
         "points_have_names_and_errors_read_well",
@@ -518,17 +517,31 @@ pub fn a_unit_that_cannot_be_pinned_installs_nothing() {
     );
 }
 
-#[cfg(not(all(windows, target_arch = "x86")))]
-pub fn the_live_table_is_one_per_thread_off_the_game() {
-    let a = Unit::live(1).unwrap();
-    let b = Unit::live(1).unwrap();
-    assert!(core::ptr::eq(a.table(), b.table()));
-    assert_ne!(a.module(), 0);
-    assert_eq!(a.game(), 1);
-    let other = std::thread::spawn(|| Unit::live(1).unwrap().table() as *const Hub as usize)
-        .join()
-        .unwrap();
-    assert_ne!(other, a.table() as *const Hub as usize);
+pub fn the_live_table_matches_target() {
+    #[cfg(not(all(windows, target_arch = "x86")))]
+    {
+        let a = Unit::live(1).unwrap();
+        let b = Unit::live(1).unwrap();
+        assert!(core::ptr::eq(a.table(), b.table()));
+        assert_ne!(a.module(), 0);
+        assert_eq!(a.game(), 1);
+        let other = std::thread::spawn(|| Unit::live(1).unwrap().table() as *const Hub as usize)
+            .join()
+            .unwrap();
+        assert_ne!(other, a.table() as *const Hub as usize);
+    }
+    #[cfg(all(windows, target_arch = "x86"))]
+    {
+        let a = Unit::live(1).unwrap();
+        let b = Unit::live(1).unwrap();
+        assert!(core::ptr::eq(a.table(), b.table()));
+        assert_ne!(a.module(), 0);
+        assert_eq!(a.game(), 1);
+        let other = std::thread::spawn(|| Unit::live(1).unwrap().table() as *const Hub as usize)
+            .join()
+            .unwrap();
+        assert_eq!(other, a.table() as *const Hub as usize);
+    }
 }
 
 pub fn points_have_names_and_errors_read_well() {

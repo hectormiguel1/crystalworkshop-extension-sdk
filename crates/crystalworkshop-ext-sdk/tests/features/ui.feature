@@ -31,4 +31,4 @@ Feature: Units skin windows and banners and serve texts through the shared UI la
   Scenario: Install fails closed on another build
     Then the ui check "the_profile_is_verified_for_xiii_only" holds
     And the ui check "install_fails_closed_on_another_build" holds
-    And the ui check "the_live_layer_is_absent_off_the_game" holds
+    And the ui check "the_live_layer_matches_target" holds

@@ -27,10 +27,9 @@ pub const CASES: &[(&str, fn())] = &[
         open_installs_once_and_a_second_unit_chains,
     ),
     ("a_failed_open_leaves_nothing", a_failed_open_leaves_nothing),
-    #[cfg(not(all(windows, target_arch = "x86")))]
     (
-        "open_off_the_game_has_no_detour",
-        open_off_the_game_has_no_detour,
+        "the_live_detour_matches_target",
+        the_live_detour_matches_target,
     ),
 ];
 
@@ -332,13 +331,19 @@ pub fn a_failed_open_leaves_nothing() {
     );
 }
 
-#[cfg(not(all(windows, target_arch = "x86")))]
-pub fn open_off_the_game_has_no_detour() {
-    // The native detour exists only in the 32-bit Windows DLL.
-    assert_eq!(detour(), 0);
-    let fake = FakeHost::new(GAME_XIII);
-    let r = in_init(&fake, |init| {
-        open(init, &retail(), &FakeMemory::default(), &[])
-    });
-    assert!(matches!(r, Err(HubError::Unsupported { .. })), "{r:?}");
+pub fn the_live_detour_matches_target() {
+    #[cfg(not(all(windows, target_arch = "x86")))]
+    {
+        // The native detour exists only in the 32-bit Windows DLL.
+        assert_eq!(detour(), 0);
+        let fake = FakeHost::new(GAME_XIII);
+        let r = in_init(&fake, |init| {
+            open(init, &retail(), &FakeMemory::default(), &[])
+        });
+        assert!(matches!(r, Err(HubError::Unsupported { .. })), "{r:?}");
+    }
+    #[cfg(all(windows, target_arch = "x86"))]
+    {
+        assert_ne!(detour(), 0);
+    }
 }

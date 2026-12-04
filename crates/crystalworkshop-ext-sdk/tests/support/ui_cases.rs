@@ -71,10 +71,9 @@ pub const CASES: &[(&str, fn())] = &[
         "install_fails_closed_on_another_build",
         install_fails_closed_on_another_build,
     ),
-    #[cfg(not(all(windows, target_arch = "x86")))]
     (
-        "the_live_layer_is_absent_off_the_game",
-        the_live_layer_is_absent_off_the_game,
+        "the_live_layer_matches_target",
+        the_live_layer_matches_target,
     ),
     ("records_and_errors_read_well", records_and_errors_read_well),
 ];
@@ -1032,48 +1031,54 @@ pub fn install_fails_closed_on_another_build() {
     assert!(FakeHost::hooks().is_empty());
 }
 
-#[cfg(not(all(windows, target_arch = "x86")))]
-pub fn the_live_layer_is_absent_off_the_game() {
-    // The detours and the banner calls exist only in the 32-bit Windows DLL.
-    assert_eq!(detours(), [0; 4]);
-    assert!(!show_mission_title(c"$m_ct_round_01", 1000));
-    assert_eq!(show_sublocation_title(c"$t", c"$s", 0.0), None);
-    let fake = FakeHost::new(GAME_XIII);
-    let r = in_init(&fake, |init| {
-        open(
-            init,
-            &retail_code(),
-            &FakeMemory::default(),
-            &profiles::POINTS,
-        )
-    });
-    assert!(matches!(r, Err(HubError::Unsupported { .. })), "{r:?}");
-    // Verifying alone works; closing a unit that owns nothing is quiet.
-    let r = in_init(&fake, |init| {
-        open(init, &retail_code(), &FakeMemory::default(), &[])
-    });
-    assert_eq!(r, Ok(vec![]));
-    // SAFETY: a complete fake context.
-    let host = unsafe { Host::from_raw(fake.context()) }.unwrap();
-    let unit = Unit::live(GAME_XIII).unwrap();
-    close(&host, &unit);
-    // An owner off the game: close removes its hook.
-    static SLOTS: [AtomicUsize; 4] = [const { AtomicUsize::new(0) }; 4];
-    let r = in_init(&fake, |init| {
-        open_with(
-            init,
-            &unit,
-            &retail_code(),
-            &FakeMemory::default(),
-            &[0x1000_1000; 4],
-            &SLOTS,
-            &[points::UI_WINDOW_OPEN],
-        )
-    });
-    assert_eq!(r, Ok(vec![(points::UI_WINDOW_OPEN, Role::Install)]));
-    assert_eq!(FakeHost::hooks().len(), 1);
-    close(&host, &unit);
-    assert!(FakeHost::hooks().is_empty());
+pub fn the_live_layer_matches_target() {
+    #[cfg(not(all(windows, target_arch = "x86")))]
+    {
+        // The detours and the banner calls exist only in the 32-bit Windows DLL.
+        assert_eq!(detours(), [0; 4]);
+        assert!(!show_mission_title(c"$m_ct_round_01", 1000));
+        assert_eq!(show_sublocation_title(c"$t", c"$s", 0.0), None);
+        let fake = FakeHost::new(GAME_XIII);
+        let r = in_init(&fake, |init| {
+            open(
+                init,
+                &retail_code(),
+                &FakeMemory::default(),
+                &profiles::POINTS,
+            )
+        });
+        assert!(matches!(r, Err(HubError::Unsupported { .. })), "{r:?}");
+        // Verifying alone works; closing a unit that owns nothing is quiet.
+        let r = in_init(&fake, |init| {
+            open(init, &retail_code(), &FakeMemory::default(), &[])
+        });
+        assert_eq!(r, Ok(vec![]));
+        // SAFETY: a complete fake context.
+        let host = unsafe { Host::from_raw(fake.context()) }.unwrap();
+        let unit = Unit::live(GAME_XIII).unwrap();
+        close(&host, &unit);
+        // An owner off the game: close removes its hook.
+        static SLOTS: [AtomicUsize; 4] = [const { AtomicUsize::new(0) }; 4];
+        let r = in_init(&fake, |init| {
+            open_with(
+                init,
+                &unit,
+                &retail_code(),
+                &FakeMemory::default(),
+                &[0x1000_1000; 4],
+                &SLOTS,
+                &[points::UI_WINDOW_OPEN],
+            )
+        });
+        assert_eq!(r, Ok(vec![(points::UI_WINDOW_OPEN, Role::Install)]));
+        assert_eq!(FakeHost::hooks().len(), 1);
+        close(&host, &unit);
+        assert!(FakeHost::hooks().is_empty());
+    }
+    #[cfg(all(windows, target_arch = "x86"))]
+    {
+        assert!(detours().iter().all(|&p| p != 0));
+    }
 }
 
 pub fn records_and_errors_read_well() {

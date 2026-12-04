@@ -27,8 +27,7 @@ cases!(
     a_stale_owner_is_replaced,
     foreign_bytes_and_another_layout_fail_closed,
     a_unit_that_cannot_be_pinned_installs_nothing,
-    #[cfg(not(all(windows, target_arch = "x86")))]
-    the_live_table_is_one_per_thread_off_the_game,
+    the_live_table_matches_target,
     points_have_names_and_errors_read_well,
     the_layout_is_fixed,
 );

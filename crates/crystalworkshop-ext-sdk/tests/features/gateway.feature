@@ -15,4 +15,4 @@ Feature: Scripts ask units for values through the shared gateway
 
   Scenario: A failed open leaves nothing hooked or registered
     Then the gateway check "a_failed_open_leaves_nothing" holds
-    And the gateway check "open_off_the_game_has_no_detour" holds
+    And the gateway check "the_live_detour_matches_target" holds

@@ -24,8 +24,7 @@ cases!(
     an_unknown_channel_is_retail_and_a_registered_one_answers,
     open_installs_once_and_a_second_unit_chains,
     a_failed_open_leaves_nothing,
-    #[cfg(not(all(windows, target_arch = "x86")))]
-    open_off_the_game_has_no_detour,
+    the_live_detour_matches_target,
 );
 
 #[test]
