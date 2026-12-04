@@ -258,8 +258,12 @@ impl Natives {
         self.base + va - 0x0040_0000
     }
     fn manager(&self) -> bool {
-        // SAFETY: a verified global of the mapped image.
-        unsafe { core::ptr::read_volatile(self.at(PARTY_MANAGER) as *const u32) != 0 }
+        let at = self.at(PARTY_MANAGER);
+        if !crate::win::readable(at, 4) {
+            return false;
+        }
+        // SAFETY: `readable` proved `at..at + 4` is committed and readable.
+        unsafe { core::ptr::read_volatile(at as *const u32) != 0 }
     }
 }
 
