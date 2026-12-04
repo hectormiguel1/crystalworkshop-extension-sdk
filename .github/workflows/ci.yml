@@ -38,6 +38,9 @@ jobs:
         with:
           msystem: MINGW32
           install: mingw-w64-i686-gcc
+      - name: Expose MINGW32 toolchain on PATH
+        shell: msys2 {0}
+        run: cygpath -w /mingw32/bin >> "$GITHUB_PATH"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: i686-pc-windows-gnu
