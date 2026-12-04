@@ -2,16 +2,16 @@
 
 ## The two exports
 
-`workshop_ext_sdk::ff13_unit!` emits the unit's only two exports, both
+`crystalworkshop_ext_sdk::ff13_unit!` emits the unit's only two exports, both
 `extern "C"` (cdecl):
 
 ```rust
 fn start(init: &Init) -> InitResult { Ok(()) }
 fn stop() {}
 
-workshop_ext_sdk::ff13_unit! { init: start, shutdown: stop }
+crystalworkshop_ext_sdk::ff13_unit! { init: start, shutdown: stop }
 // shutdown is optional:
-// workshop_ext_sdk::ff13_unit! { init: start }
+// crystalworkshop_ext_sdk::ff13_unit! { init: start }
 ```
 
 - `init(context)` validates the host context, then calls your function

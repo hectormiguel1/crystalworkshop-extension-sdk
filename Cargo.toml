@@ -1,9 +1,10 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/workshop-ext-sdk",
-    "crates/workshop-ext-sdk-derive",
+    "crates/crystalworkshop-ext-sdk",
+    "crates/crystalworkshop-ext-sdk-derive",
     "examples/hello-unit",
+    "examples/hello-menu",
 ]
 
 [workspace.package]
@@ -11,13 +12,11 @@ authors = ["CrystalWorkshop"]
 edition = "2024"
 rust-version = "1.89"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/hectormiguel1/workshop-extension-sdk"
-# Not on crates.io yet: depend on a release tag of this repository.
-publish = false
+repository = "https://github.com/hectormiguel1/crystalworkshop-extension-sdk"
+homepage = "https://crystalworkshop.dev/sdk/"
+publish = true
 
-# The shipping profile for unit DLLs:
 # `cargo build -p hello-unit --target i686-pc-windows-gnu --profile host-dll`.
-# Panics must unwind: the SDK catches them at the FFI boundary.
 [profile.host-dll]
 inherits = "release"
 incremental = false

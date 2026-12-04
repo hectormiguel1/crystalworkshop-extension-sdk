@@ -14,9 +14,9 @@ A unit exports exactly two functions and nothing else:
 | `init(const FF13HostContext *ctx)` | once, on Crux's loader thread | returns `0` to stay loaded; any other value unloads the unit and removes the hooks it created |
 | `shutdown(void)` | when the game process ends | optional work, never fails |
 
-The **extension SDK** (`workshop-ext-sdk`) is the Rust library for writing
+The **extension SDK** (`crystalworkshop-ext-sdk`) is the Rust library for writing
 units. It is open source under MIT or Apache-2.0:
-[github.com/hectormiguel1/workshop-extension-sdk](https://github.com/hectormiguel1/workshop-extension-sdk).
+[github.com/hectormiguel1/crystalworkshop-extension-sdk](https://github.com/hectormiguel1/crystalworkshop-extension-sdk).
 
 What it gives you:
 
@@ -27,9 +27,23 @@ What it gives you:
   for calling and hooking;
 - all-or-nothing hook installs with rollback;
 - host storage regions and bit-packed records (`#[derive(PackedRecord)]`);
-- `settings!` providers for the shared Mod Settings menu;
+- `settings!` providers for Crux's Mod Settings menu (Configuration →
+  Mod Settings in all three games);
+- `menu`: your own entries in the game's main menu (all three games),
+  shared with other mods, never touching the saves;
+- the game's running text language, for texts your unit shows itself;
+- helpers for the steps every unit's `init` and `shutdown` repeat
+  (`lifecycle!`, `image::Ledger`, `PerSave::open_in`,
+  `Init::register_settings`);
 - save events and `PerSave`, for settings and state kept per save slot;
 - allocation-free log lines;
+- `#[derive(Settings)]`, which writes the in-game rows, the record and the `.cwset` manifest from one struct;
+- `shared`, one named shared section per process for tables every unit sees;
+- `hub`, shared hook points that later units register behind;
+- `gateway`, the script to unit gateway for `Party.callPartyNative`;
+- `ui`, window and banner skins and served texts shared between units;
+- `datalog`, mod entries in the Datalog, with the state following the save slot;
+- `progress`, the scenario flag and save point, latched per save slot;
 - `FakeHost`, an in-memory host for testing a unit on your own machine.
 
 ## Pages
@@ -45,8 +59,10 @@ What it gives you:
 7. [Package a shard](packaging.md): add the DLL to a CrystalWorkshop project,
    export a `.cws`, install it with PulseDepot.
 8. [Testing](testing.md): host tests with `FakeHost`, export checks.
-9. [Walkthrough: hello-unit](hello-unit.md): the example unit end to end.
-10. [API reference](reference.md): the modules and where the full rustdoc is.
+9. [Main-menu entries](menus.md): new rows in the main menu of all three
+   games, shared with other mods, and the hello-menu example.
+10. [Walkthrough: hello-unit](hello-unit.md): the example unit end to end.
+11. [API reference](reference.md): the modules and where the full rustdoc is.
 
 ## Before you start
 
@@ -56,4 +72,4 @@ What it gives you:
 - Units target the Steam releases. Every address a unit uses is checked
   against the retail bytes first; on any other build the unit refuses to
   start and leaves the game untouched.
-- The SDK is at version 0.1.0. Pin it to a release tag.
+- The SDK is version 0.7.0 on crates.io: crystalworkshop-ext-sdk = "0.7".

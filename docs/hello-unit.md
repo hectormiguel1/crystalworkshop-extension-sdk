@@ -14,8 +14,8 @@ FANTASY XIII (Steam). It:
 ## 1. Get the code
 
 ```sh
-git clone https://github.com/hectormiguel1/workshop-extension-sdk
-cd workshop-extension-sdk
+git clone https://github.com/hectormiguel1/crystalworkshop-extension-sdk
+cd crystalworkshop-extension-sdk
 ```
 
 ## 2. Read the unit
@@ -31,7 +31,7 @@ Open `examples/hello-unit/src/lib.rs`. From top to bottom:
 4. **`Saved`** is the stored record:
 
    ```rust
-   #[derive(Clone, Debug, PartialEq, workshop_ext_sdk::PackedRecord)]
+   #[derive(Clone, Debug, PartialEq, crystalworkshop_ext_sdk::PackedRecord)]
    #[packed(version = 1, schema = 1)]
    pub struct Saved {
        #[packed(max = 65535)]
@@ -77,7 +77,7 @@ expected bytes:
 
 ```sh
 cargo build -p hello-unit --target i686-pc-windows-gnu --profile host-dll
-cargo run -p workshop-ext-sdk --example export_check -- \
+cargo run -p crystalworkshop-ext-sdk --example export_check -- \
     target/i686-pc-windows-gnu/host-dll/hello_unit.dll
 ```
 
@@ -91,13 +91,13 @@ codegen unit, symbols stripped, panics unwind). `export_check` prints
 2. Add the DLL under the unit id `example.hello` and tick **Late (first
    field idle)**, to match the example's "Greet at field idle" setting.
 3. **Export…** › **Shard (.cws)**, name it "Hello unit", version `0.1.0`.
-4. Install the shard with PulseDepot (and the XIII Mod Settings mod for
-   the menu), apply, start the game.
+4. Install the shard with PulseDepot, apply, start the game.
 
 `Crux.jsonl` then shows `hello: session 1`, and `hello: session 2` the next
-time you start the game. The example ships no translated texts, so in the
-XIII Mod Settings menu its labels read "Unavailable" until you add them
-(see [In-game settings](settings.md#texts-and-translations)).
+time you start the game. The example ships no texts for its settings
+page, and **Configuration → Mod Settings** hides settings whose texts a
+mod does not ship, so its page appears only after you add them (see
+[In-game settings](settings.md#texts-and-translations)).
 
 The full step-by-step is in [Package a shard](packaging.md).
 

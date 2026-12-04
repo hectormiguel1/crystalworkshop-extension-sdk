@@ -13,13 +13,14 @@ Thanks for helping. Bug reports, fixes, docs and examples are welcome.
   cargo clippy --workspace --all-targets -- -D warnings
   cargo test --workspace
   cargo build -p hello-unit --target i686-pc-windows-gnu --profile host-dll
+  cargo build -p hello-menu --target i686-pc-windows-gnu --profile host-dll
   ```
 
 - Add or update tests for what you change. The Cucumber suite lives in
-  `crates/workshop-ext-sdk/tests/`
-  (`cargo test -p workshop-ext-sdk --test features`).
+  `crates/crystalworkshop-ext-sdk/tests/`
+  (`cargo test -p crystalworkshop-ext-sdk --test features`).
 - Keep the ABI mirror in step with the headers in
-  `crates/workshop-ext-sdk/include/`: the host contract only ever appends
+  `crates/crystalworkshop-ext-sdk/include/`: the host contract only ever appends
   fields, and the tests fail on drift.
 - Note user-visible changes in `CHANGELOG.md` under "Unreleased".
 

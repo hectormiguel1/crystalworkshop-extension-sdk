@@ -1,4 +1,4 @@
-# workshop-extension-sdk
+# crystalworkshop-extension-sdk
 
 The Rust SDK for **Crux extensions**: native DLL mods for the PC (Steam)
 releases of FINAL FANTASY XIII, XIII-2 and LIGHTNING RETURNS.
@@ -8,18 +8,31 @@ inside a mod's CrystalWorkshop Shard (`.cws`). Crux loads it into the game,
 calls its `init` export once and keeps it resident. The DLL exports exactly
 `init` and `shutdown`, nothing else.
 
-`workshop-ext-sdk` gives a unit:
+`crystalworkshop-ext-sdk` gives a unit:
 
 - the host ABI as `#[repr(C)]` types, tested against Crux's C headers;
 - `ff13_unit!` for the two exports, with panics caught at the boundary;
 - `sites!` tables of byte-verified game addresses and one call/hook policy;
 - all-or-nothing hook installs with rollback;
 - host storage regions and `#[derive(PackedRecord)]` records;
-- `settings!` pages for the shared in-game Mod Settings menu;
+- `settings!` pages for Crux's in-game Mod Settings menu
+  (Configuration → Mod Settings in all three games), one provider per
+  game, with the texts your mod ships;
+- `menu`: your own entries in the game's main menu (all three games),
+  shared with other mods;
+- the game's running text language (`Host::text_locale`);
+- `lifecycle!`, `image::Ledger`, `PerSave::open_in` and
+  `Init::register_settings` for the steps every unit's `init` and
+  `shutdown` repeat;
 - save events and `PerSave`, for state that follows the player's save
   slot (mods never write the game's saves);
 - allocation-free logging into `Crux.jsonl`;
 - `FakeHost`, an in-memory host for tests.
+- Feature `codepage` adds `texts::check_codepage` and
+  `texts::is_encodable`, which check a menu string against a text
+  locale's ZTR page.
+- Feature `testing-bdd` provides `small_world!`, `before` and `after`
+  for the scenario-timer BDD suite.
 
 ## Quick start
 
@@ -35,13 +48,13 @@ cargo new --lib my-unit
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-workshop-ext-sdk = { git = "https://github.com/hectormiguel1/workshop-extension-sdk", tag = "v0.1.0" }
+crystalworkshop-ext-sdk = "0.7"
 ```
 
 `src/lib.rs`:
 
 ```rust
-use workshop_ext_sdk::prelude::*;
+use crystalworkshop_ext_sdk::prelude::*;
 
 const NEEDS: Requirements = Requirements {
     game: Some(abi::GAME_XIII),
@@ -59,7 +72,7 @@ fn start(init: &Init) -> InitResult {
     Ok(())
 }
 
-workshop_ext_sdk::ff13_unit! { init: start }
+crystalworkshop_ext_sdk::ff13_unit! { init: start }
 ```
 
 ```sh
@@ -81,8 +94,9 @@ PulseDepot.
 - [Logging](docs/logging.md)
 - [Package a shard](docs/packaging.md)
 - [Testing](docs/testing.md)
+- [Main-menu entries](docs/menus.md)
 - [Walkthrough: hello-unit](docs/hello-unit.md)
-- [API reference](docs/reference.md) (and `cargo doc -p workshop-ext-sdk --open`)
+- [API reference](docs/reference.md) (and `cargo doc -p crystalworkshop-ext-sdk --open`)
 
 The same guide is on the
 [CrystalWorkshop site](https://hectormiguel1.github.io/crystalworkshop-site/sdk/).
@@ -91,17 +105,20 @@ The same guide is on the
 
 | Path | Contents |
 | --- | --- |
-| `crates/workshop-ext-sdk` | the SDK |
-| `crates/workshop-ext-sdk/include` | Crux's C headers (the host contract the SDK is tested against) |
-| `crates/workshop-ext-sdk-derive` | `#[derive(PackedRecord)]` |
+| `crates/crystalworkshop-ext-sdk` | the SDK |
+| `crates/crystalworkshop-ext-sdk/include` | Crux's C headers (the host contract the SDK is tested against) |
+| `crates/crystalworkshop-ext-sdk-derive` | `#[derive(PackedRecord)]` |
 | `examples/hello-unit` | a complete example unit with tests |
+| `examples/hello-menu` | an example unit with a main-menu entry for all three games and a LIGHTNING RETURNS Mod Settings page |
 | `docs` | the guide |
 
 ```sh
 cargo test --workspace                                   # host tests
 cargo build -p hello-unit --target i686-pc-windows-gnu --profile host-dll
-cargo run -p workshop-ext-sdk --example export_check -- \
+cargo run -p crystalworkshop-ext-sdk --example export_check -- \
     target/i686-pc-windows-gnu/host-dll/hello_unit.dll
+cargo run -p crystalworkshop-ext-sdk --example manifest_dump -- unit.dll
+cargo build -p hello-menu --target i686-pc-windows-gnu --profile host-dll
 ```
 
 ## License

@@ -47,9 +47,9 @@ Hold on to the `Region` handle (it is thread-safe) to write later.
 Keep stored bytes small and versioned with `#[derive(PackedRecord)]`:
 
 ```rust
-use workshop_ext_sdk::packed::PackedRecord as _;   // the trait's methods
+use crystalworkshop_ext_sdk::packed::PackedRecord as _;   // the trait's methods
 
-#[derive(Clone, Debug, PartialEq, workshop_ext_sdk::PackedRecord)]
+#[derive(Clone, Debug, PartialEq, crystalworkshop_ext_sdk::PackedRecord)]
 #[packed(version = 1, schema = 1)]
 pub struct Saved {
     #[packed(max = 65535)]
@@ -90,8 +90,8 @@ Crux tells a unit when the game saves, loads or starts a new game:
 | `NewGame` | a new game started (no slot) | reset transient state |
 
 ```rust
-use workshop_ext_sdk::abi::SaveEvent;
-use workshop_ext_sdk::save_events::{EventKind, mask_of};
+use crystalworkshop_ext_sdk::abi::SaveEvent;
+use crystalworkshop_ext_sdk::save_events::{EventKind, mask_of};
 
 fn on_save(event: &SaveEvent) -> i32 {
     match event.event_kind() {
@@ -121,6 +121,8 @@ if let Some(events) = init.save_events()? {
 
 ## Settings that follow the save slot: `PerSave`
 
+A new game restores the seed stored at slot 0 of `NEW_GAME_PROFILE` when the adapter accepts it (`per_save_seed`); otherwise the adapter’s own `new_game` runs. The game’s save is not written.
+
 `per_save::PerSave` does all of the above for you. It keeps one region,
 `<unit-id>.per_save`, with a fixed record per profile and slot, and
 handles the event sequence:
@@ -140,8 +142,8 @@ handles the event sequence:
 *Enabled* flag:
 
 ```rust
-use workshop_ext_sdk::param::Param;
-use workshop_ext_sdk::per_save::{Params, PerSave};
+use crystalworkshop_ext_sdk::param::Param;
+use crystalworkshop_ext_sdk::per_save::{Params, PerSave};
 
 static ENABLED: Param = Param::flag("Enabled", false);
 static LEVEL: Param = Param::new("Level", 3, 1, 9);

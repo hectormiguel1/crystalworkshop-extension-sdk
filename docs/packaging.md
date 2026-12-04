@@ -19,7 +19,7 @@ Check its exports first (see [Testing](testing.md)): exactly `init` and
 ## 2. Add it to your project
 
 1. Open CrystalWorkshop with the game your unit targets (see
-   [First run](https://hectormiguel1.github.io/crystalworkshop-site/crystalworkshop/first-run/)).
+   [First run](https://crystalworkshop.dev/crystalworkshop/first-run/)).
 2. Open the **Project** page (`Ctrl+K` › *Project*).
 3. Under **Native code**, type a **unit id**: 1 to 64 printable characters,
    no spaces, unique in your mod. Keep it the same in every release.
@@ -53,17 +53,17 @@ If your unit has a menu, add its translated texts to the mod as well (see
    and writes it to the **Output** path shown in the metadata form.
 
 The full export options are in the
-[Mod export reference](https://hectormiguel1.github.io/crystalworkshop-site/crystalworkshop/mod-export/).
+[Mod export reference](https://crystalworkshop.dev/crystalworkshop/mod-export/).
 
 ## 5. Install and test with PulseDepot
 
 1. Start PulseDepot, pick the game, choose **Add mod…** and select the
    `.cws`.
-2. If your menu needs it, also install the
-   [XIII Mod Settings](https://hectormiguel1.github.io/crystalworkshop-site/mods/mod-settings/) mod.
-3. Review and apply, then start the game (see
-   [Install shard mods](https://hectormiguel1.github.io/crystalworkshop-site/pulsedepot/install-shards/)).
-4. Read `Crux.jsonl` for your unit's lines (see [Logging](logging.md)).
+2. Review and apply, then start the game (see
+   [Install shard mods](https://crystalworkshop.dev/pulsedepot/install-shards/)). Your
+   `settings!` page, if any, is under **Configuration → Mod Settings**
+   ([Mod Settings menu](https://crystalworkshop.dev/mods/mod-settings/)).
+3. Read `Crux.jsonl` for your unit's lines (see [Logging](logging.md)).
 
 Removing the mod in PulseDepot removes the unit. The game's saves are
 never touched.
@@ -73,4 +73,4 @@ never touched.
 The same steps are available to scripts and AI clients through
 CrystalWorkshop's MCP server: the `project` tool's `add_unit` operation
 (`id`, `path` to the DLL, `late`) and `add_attachment`, then the shard
-export. See [AI clients (MCP)](https://hectormiguel1.github.io/crystalworkshop-site/crystalworkshop/mcp/).
+export. See [AI clients (MCP)](https://crystalworkshop.dev/crystalworkshop/mcp/).

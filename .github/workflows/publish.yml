@@ -1,0 +1,55 @@
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - name: Publish derive, then the SDK
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          set -euo pipefail
+          version_of() {
+            awk -F'"' '/^version = /{print $2; exit}' "crates/$1/Cargo.toml"
+          }
+          in_index() {
+            curl -fsS "$1" | grep -q "\"vers\":\"$2\""
+          }
+          publish() {
+            local pkg="$1" idx="$2" ver
+            ver=$(version_of "$pkg")
+            if in_index "$idx" "$ver"; then
+              echo "$pkg $ver already in the index"
+              return 0
+            fi
+            cargo publish -p "$pkg"
+          }
+          wait_index() {
+            local idx="$1" ver="$2"
+            for _ in $(seq 1 60); do
+              if in_index "$idx" "$ver"; then
+                return 0
+              fi
+              sleep 10
+            done
+            echo "index never showed $ver at $idx" >&2
+            return 1
+          }
+          publish crystalworkshop-ext-sdk-derive https://index.crates.io/cr/ys/crystalworkshop-ext-sdk-derive
+          wait_index https://index.crates.io/cr/ys/crystalworkshop-ext-sdk-derive "$(version_of crystalworkshop-ext-sdk-derive)"
+          publish crystalworkshop-ext-sdk https://index.crates.io/cr/ys/crystalworkshop-ext-sdk

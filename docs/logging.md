@@ -1,7 +1,7 @@
 # Logging
 
 A unit logs through the host's `log` service. Crux writes every line to its
-log, `Crux.jsonl` in the Crux folder (see [Crux logs](https://hectormiguel1.github.io/crystalworkshop-site/crux/logs/)
+log, `Crux.jsonl` in the Crux folder (see [Crux logs](https://crystalworkshop.dev/crux/logs/)
 for where it is and how to turn on the console). Each line is one JSON
 event from the `extension` source, with the level in front of your text
 (`level=2 hello: session 1`).
@@ -13,7 +13,7 @@ event from the `extension` source, with the level in front of your text
 | `abi::level::ERROR` | 0 | `host.error(format_args!(...))` |
 | `abi::level::WARN` | 1 | `host.warn(format_args!(...))` |
 | `abi::level::INFO` | 2 | `host.info(format_args!(...))` |
-| `abi::level::DEBUG` | 3 | `host.log(abi::level::DEBUG, "...")` |
+| `abi::level::DEBUG` | 3 | `host.debug(format_args!(...))` |
 
 ```rust
 let host = init.host();
@@ -29,13 +29,17 @@ host.warn(format_args!("my unit: storage unreadable ({rc})"));
 - Without the `log` service every call is a no-op. Require
   `Service::Log` if your unit cannot run silently.
 
+## Whether debug is on
+
+`log::LEVEL_ENV` is `CRUX_LOG_LEVEL` (`"0"`…`"3"`, unset means info, so debug stays off). `log::enabled` / `Host::enabled` skip a line the host would drop. Crux sets the variable from `[log] level` in `Crux.ini`.
+
 ## In hook paths
 
 Hooks run on the game's threads, often while the game's allocator is busy.
 Format into a fixed stack buffer instead of a `String`:
 
 ```rust
-use workshop_ext_sdk::log::{self, Line};
+use crystalworkshop_ext_sdk::log::{self, Line};
 
 if let Some(host) = HOST.get() {
     let line: Line = log::line(format_args!("scene {} hp {}", scene, hp));

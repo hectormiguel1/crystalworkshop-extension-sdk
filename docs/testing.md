@@ -25,7 +25,7 @@ state:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use workshop_ext_sdk::{abi, sites, testing::FakeHost, unit::run_init};
+    use crystalworkshop_ext_sdk::{abi, sites, testing::FakeHost, unit::run_init};
 
     #[test]
     fn starts_and_registers_its_menu() {
@@ -75,22 +75,34 @@ Building `menu::descriptor()` in a test catches every malformed control
 (duplicate IDs, bad ranges, too many controls). If you ship translations,
 assert that `texts::problems(&required, CATALOG)` is empty.
 
+## Test main-menu entries
+
+`testing::FakeGame` plays the game's main menu for a unit that adds
+entries with `menu::add_main_entry`: open the menu, highlight and choose
+rows, and read what reached the game. See
+[Main-menu entries](menus.md#testing).
+
 ## Check the built DLL
 
 A unit must export exactly `init` and `shutdown`. From a clone of the SDK
 repository:
 
 ```sh
-cargo run -p workshop-ext-sdk --example export_check -- path/to/my_unit.dll
+cargo run -p crystalworkshop-ext-sdk --example export_check -- path/to/my_unit.dll
 ```
 
-Or in your own test, with `workshop_ext_sdk::pe`:
+Or in your own test, with `crystalworkshop_ext_sdk::pe`:
 
 ```rust
 let bytes = std::fs::read("target/i686-pc-windows-gnu/release/my_unit.dll")?;
-let names = workshop_ext_sdk::pe::exports(&bytes).expect("a PE32 DLL");
-assert!(workshop_ext_sdk::pe::is_unit(&names));
+let names = crystalworkshop_ext_sdk::pe::exports(&bytes).expect("a PE32 DLL");
+assert!(crystalworkshop_ext_sdk::pe::is_unit(&names));
 ```
+
+## Codepage and the scenario timer
+
+- `texts::check_codepage(locale, text)` returns `Err((index, ch))` for the first scalar the locale's ZTR page cannot store. Feature `codepage`. It does not decode a ZTR file.
+- Feature `testing-bdd` provides `small_world!`, `before`, and `after`. Leave it off the cdylib.
 
 ## In the game
 

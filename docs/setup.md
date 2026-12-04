@@ -44,7 +44,7 @@ edition = "2024"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-workshop-ext-sdk = { git = "https://github.com/hectormiguel1/workshop-extension-sdk", tag = "v0.1.0" }
+crystalworkshop-ext-sdk = "0.7"
 
 [profile.release]
 # Keep the default unwinding: init, shutdown and every SDK callback catch
@@ -60,7 +60,7 @@ The SDK has no runtime dependency besides its own derive macros. The
 `src/lib.rs`:
 
 ```rust
-use workshop_ext_sdk::prelude::*;
+use crystalworkshop_ext_sdk::prelude::*;
 
 const NEEDS: Requirements = Requirements {
     game: Some(abi::GAME_XIII),
@@ -78,7 +78,7 @@ fn start(init: &Init) -> InitResult {
     Ok(())
 }
 
-workshop_ext_sdk::ff13_unit! { init: start }
+crystalworkshop_ext_sdk::ff13_unit! { init: start }
 ```
 
 ## 5. Build the DLL

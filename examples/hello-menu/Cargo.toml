@@ -1,0 +1,16 @@
+[package]
+name = "hello-menu"
+version = "0.1.0"
+authors.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Example Crux extension unit built on crystalworkshop-ext-sdk: one main-menu entry that opens a notice window, in all three games, and a LIGHTNING RETURNS Mod Settings checkbox kept in host storage"
+
+# `cargo build -p hello-menu --target i686-pc-windows-gnu --profile host-dll`
+# produces `hello_menu.dll`, exporting only `init` and `shutdown`.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+crystalworkshop-ext-sdk = { path = "../../crates/crystalworkshop-ext-sdk" }

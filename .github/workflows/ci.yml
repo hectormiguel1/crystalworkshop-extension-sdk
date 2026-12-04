@@ -47,8 +47,14 @@ jobs:
       - name: Build hello-unit
         run: cargo build -p hello-unit --profile host-dll
       - name: Check its exports
-        run: cargo run -p workshop-ext-sdk --example export_check -- target/host-dll/hello_unit.dll
+        run: cargo run -p crystalworkshop-ext-sdk --example export_check -- target/host-dll/hello_unit.dll
+      - name: Build hello-menu
+        run: cargo build -p hello-menu --profile host-dll
+      - name: Check hello-menu's exports
+        run: cargo run -p crystalworkshop-ext-sdk --example export_check -- target/host-dll/hello_menu.dll
       - uses: actions/upload-artifact@v4
         with:
           name: hello-unit-i686
-          path: target/host-dll/hello_unit.dll
+          path: |
+            target/host-dll/hello_unit.dll
+            target/host-dll/hello_menu.dll

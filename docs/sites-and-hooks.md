@@ -12,11 +12,11 @@ retail bytes found there, plus what the unit does with it. Declare them all
 in one table with `sites!`:
 
 ```rust
-use workshop_ext_sdk::sites::{Site, SiteKind};
+use crystalworkshop_ext_sdk::sites::{Site, SiteKind};
 
 // Illustrative values: copy the real RVAs and bytes from the executable
 // you verified.
-workshop_ext_sdk::sites! {
+crystalworkshop_ext_sdk::sites! {
     /// Every site the unit uses.
     pub const SITES = {
         "the function we call" @ 0x0001_0000 = [0x55, 0x8b, 0xec, 0x83, 0xec, 0x18], call;
@@ -49,14 +49,14 @@ Anything else is a different executable: the unit must refuse to start.
 ## Verify in `init`
 
 ```rust
-use workshop_ext_sdk::sites::{self, Finding};
+use crystalworkshop_ext_sdk::sites::{self, Finding};
 
 fn verify_sites(init: &Init) -> Result<(), InitError> {
     let host = init.host();
     let image = host.image();
     // SAFETY: the host's image range is the mapped main executable.
     let read = |rva: u32, out: &mut [u8]| unsafe { image.read(rva, out) };
-    let summary = sites::verify(SITES, image, &read, &workshop_ext_sdk::win::LiveMemory,
+    let summary = sites::verify(SITES, image, &read, &crystalworkshop_ext_sdk::win::LiveMemory,
         &mut |site, finding| match finding {
             Finding::Problem(p) => host.error(format_args!(
                 "my unit: {} @ RVA {:#x}: {p}", site.name, site.rva)),
@@ -87,7 +87,7 @@ Crux provides MinHook through the host context. Hooks can only be
 
 ```rust
 use core::sync::atomic::{AtomicUsize, Ordering};
-use workshop_ext_sdk::hooks::HookSpec;
+use crystalworkshop_ext_sdk::hooks::HookSpec;
 
 /// The trampoline: call it to run the original function.
 static ORIGINAL: AtomicUsize = AtomicUsize::new(0);

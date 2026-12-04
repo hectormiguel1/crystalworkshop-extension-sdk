@@ -1,5 +1,5 @@
 //! A minimal Crux extension unit for FINAL FANTASY XIII (Steam
-//! `ffxiiiimg.exe`) built on `workshop-ext-sdk`:
+//! `ffxiiiimg.exe`) built on `crystalworkshop-ext-sdk`:
 //!
 //! * one verified **call site** (`BattleChara_GetHp`, which the unit could
 //!   call; another mod's entry detour there is accepted);
@@ -10,8 +10,8 @@
 //!
 //! Everything below the exports is plain, host-testable Rust.
 use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use workshop_ext_sdk::prelude::*;
-use workshop_ext_sdk::sites::{self, Finding, Memory};
+use crystalworkshop_ext_sdk::prelude::*;
+use crystalworkshop_ext_sdk::sites::{self, Finding, Memory};
 
 /// Stable unit, storage region and settings provider ID.
 pub const ID: &str = "example.hello";
@@ -23,7 +23,7 @@ pub const NEEDS: Requirements = Requirements {
     image: true,
 };
 
-workshop_ext_sdk::sites! {
+crystalworkshop_ext_sdk::sites! {
     /// The sites the unit relies on (bytes from the verified Steam build).
     pub const SITES = {
         "BattleChara_GetHp" @ 0x0006_e2d0 = b"\x55\x8b\xec\x51\x89\x4d\xfc\xb9\x47\x00\x00\x00\x83\xe1\x07\xb8", call;
@@ -31,7 +31,7 @@ workshop_ext_sdk::sites! {
 }
 
 /// The persisted record (schema 1).
-#[derive(Clone, Debug, PartialEq, workshop_ext_sdk::PackedRecord)]
+#[derive(Clone, Debug, PartialEq, crystalworkshop_ext_sdk::PackedRecord)]
 #[packed(version = 1, schema = 1)]
 pub struct Saved {
     /// Sessions the unit initialized in (saturating).
@@ -46,12 +46,12 @@ static GREET: AtomicBool = AtomicBool::new(true);
 static SESSIONS: AtomicU32 = AtomicU32::new(0);
 static HOST: HostSlot = HostSlot::new();
 
-workshop_ext_sdk::settings! {
+crystalworkshop_ext_sdk::settings! {
     /// The unit's Mod Settings page.
     pub mod menu {
         id: ID,
         name: "Hello unit",
-        author: "workshop-ext-sdk",
+        author: "crystalworkshop-ext-sdk",
         release: env!("CARGO_PKG_VERSION"),
         help: "The SDK's example unit.",
         game: abi::GAME_XIII,
@@ -149,8 +149,8 @@ fn live_read(image: Image, rva: u32, out: &mut [u8]) -> bool {
     unsafe { image.read(rva, out) }
 }
 #[cfg(windows)]
-fn live_memory() -> workshop_ext_sdk::win::LiveMemory {
-    workshop_ext_sdk::win::LiveMemory
+fn live_memory() -> crystalworkshop_ext_sdk::win::LiveMemory {
+    crystalworkshop_ext_sdk::win::LiveMemory
 }
 #[cfg(not(windows))]
 fn live_read(_: Image, _: u32, _: &mut [u8]) -> bool {
@@ -167,12 +167,12 @@ fn stop() {
     }
 }
 
-workshop_ext_sdk::ff13_unit! { init: live_start, shutdown: stop }
+crystalworkshop_ext_sdk::ff13_unit! { init: live_start, shutdown: stop }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use workshop_ext_sdk::{testing::FakeHost, unit::run_init};
+    use crystalworkshop_ext_sdk::{testing::FakeHost, unit::run_init};
 
     fn image(rva: u32, out: &mut [u8]) -> bool {
         let ok = rva == SITES[0].rva && out.len() == SITES[0].bytes.len();
