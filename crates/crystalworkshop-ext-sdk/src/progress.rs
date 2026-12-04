@@ -271,12 +271,12 @@ impl Game for Natives {
     fn scenario(&self) -> Option<u32> {
         #[cfg(all(windows, target_arch = "x86"))]
         {
-            if !self.manager() {
+            let target = self.at(0x00b6_7f90);
+            if !self.manager() || !crate::win::LiveMemory.executable(target) {
                 return None;
             }
             // SAFETY: the verified cdecl getter; index 0 is in range.
-            let get: extern "C" fn(i32) -> u32 =
-                unsafe { core::mem::transmute(self.at(0x00b6_7f90)) };
+            let get: extern "C" fn(i32) -> u32 = unsafe { core::mem::transmute(target) };
             Some(get(0))
         }
         #[cfg(not(all(windows, target_arch = "x86")))]
@@ -288,12 +288,13 @@ impl Game for Natives {
     fn savepoint(&self) -> Option<SavePoint> {
         #[cfg(all(windows, target_arch = "x86"))]
         {
-            if !self.manager() {
+            let target = self.at(0x00b6_9af0);
+            if !self.manager() || !crate::win::LiveMemory.executable(target) {
                 return None;
             }
             let mut out = [0u8; 16];
             // SAFETY: the verified cdecl getter writes 16 bytes to `out`.
-            let get: extern "C" fn(*mut u8) = unsafe { core::mem::transmute(self.at(0x00b6_9af0)) };
+            let get: extern "C" fn(*mut u8) = unsafe { core::mem::transmute(target) };
             get(out.as_mut_ptr());
             Some(out)
         }
